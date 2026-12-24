@@ -1,0 +1,21 @@
+{
+  "name": "OTCFeed: RSI alert",
+  "nodes": [
+    { "parameters": { "rule": { "interval": [ { "field": "minutes", "minutesInterval": 5 } ] } }, "name": "Every 5 minutes", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0] },
+    { "parameters": { "url": "https://otcfeed.com/v1/indicator", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "sendQuery": true,
+        "queryParameters": { "parameters": [ { "name": "symbol", "value": "EURUSD_otc" }, { "name": "id", "value": "rsi" }, { "name": "tf", "value": "5m" }, { "name": "latest", "value": "1" } ] }, "options": { "timeout": 15000 } },
+      "name": "OTCFeed RSI", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [220, 0],
+      "credentials": { "httpHeaderAuth": { "name": "OTCFeed key (Header Auth: Authorization = Bearer otcf_...)" } } },
+    { "parameters": { "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose" }, "combinator": "or",
+        "conditions": [ { "leftValue": "={{ $json.latest.rsi }}", "rightValue": 30, "operator": { "type": "number", "operation": "lt" } }, { "leftValue": "={{ $json.latest.rsi }}", "rightValue": 70, "operator": { "type": "number", "operation": "gt" } } ] } },
+      "name": "RSI below 30 or above 70", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [440, 0] },
+    { "parameters": { "assignments": { "assignments": [ { "name": "text", "type": "string", "value": "={{ $json.symbol }} RSI(14) on 5m is {{ $json.latest.rsi }} (closed candle {{ $json.last_closed }})" } ] } },
+      "name": "Message", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [660, -80] }
+  ],
+  "connections": {
+    "Every 5 minutes": { "main": [ [ { "node": "OTCFeed RSI", "type": "main", "index": 0 } ] ] },
+    "OTCFeed RSI": { "main": [ [ { "node": "RSI below 30 or above 70", "type": "main", "index": 0 } ] ] },
+    "RSI below 30 or above 70": { "main": [ [ { "node": "Message", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": {}
+}

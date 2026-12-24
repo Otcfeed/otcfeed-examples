@@ -1,0 +1,521 @@
+{
+  "info": {
+    "name": "OTCFeed API",
+    "description": "Market-data API of OTCFeed: 1-minute candles, current payouts and a live stream for OTC and forex pairs.\n\nSet the collection variable `api_key` to your `otcf_...` key (free key: https://otcfeed.com/signup). Docs: https://otcfeed.com/docs\n\nTo run everything at once, choose the folders \"Requests\" and \"Sandbox (no key)\".\n\nFree keys: data 15 minutes delayed, last 3 days of history, 50 requests a day, no live stream.\n\nOTCFeed is an independent data provider, not affiliated with or endorsed by Quotex or Pocket Option. Not financial advice.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://otcfeed.com",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "",
+      "type": "string",
+      "description": "Your otcf_... key"
+    },
+    {
+      "key": "symbol",
+      "value": "EURUSD_otc",
+      "type": "string",
+      "description": "Quotex OTC: EURUSD_otc, Pocket Option OTC: po.EURUSD_otc, forex: fx.EURUSD"
+    }
+  ],
+  "item": [
+    {
+      "name": "Requests",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Newest candle and current delay in seconds. No key needed.",
+            "url": {
+              "raw": "{{base_url}}/v1/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Symbols",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "All symbols with available data, each with status (LIVE, DELAYED, STALE, CLOSED, UNKNOWN), updated, live and payout {value, active, at}. Top-level `checked` is the Unix time at which the statuses were worked out.",
+            "url": {
+              "raw": "{{base_url}}/v1/symbols",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "symbols"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Candles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Candles for one symbol, oldest first. `time` is the start of the interval in Unix seconds (UTC). Minutes without data are absent.",
+            "url": {
+              "raw": "{{base_url}}/v1/candles?symbol={{symbol}}&tf=1m&limit=100",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "candles"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "{{symbol}}",
+                  "description": "Required. Take symbols from /v1/symbols."
+                },
+                {
+                  "key": "tf",
+                  "value": "1m",
+                  "description": "1m (default), 5m, 15m, 30m, 1h, 4h, 1d"
+                },
+                {
+                  "key": "limit",
+                  "value": "100",
+                  "description": "1 to 5000, default 1000"
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "description": "Unix seconds",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "description": "Unix seconds",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "All symbols with a price right now, with the 1-hour change and the payout.",
+            "url": {
+              "raw": "{{base_url}}/v1/overview",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "overview"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Indicator catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/indicators",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "indicators"
+              ]
+            },
+            "description": "Every indicator and candlestick pattern with its parameters."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Indicator: RSI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/indicator?symbol={{symbol}}&id=rsi&tf=5m&length=14&limit=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "indicator"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "{{symbol}}"
+                },
+                {
+                  "key": "id",
+                  "value": "rsi"
+                },
+                {
+                  "key": "tf",
+                  "value": "5m"
+                },
+                {
+                  "key": "length",
+                  "value": "14"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Closed candles only; null means warm-up."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Indicators: batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/indicators/batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "indicators",
+                "batch"
+              ]
+            },
+            "description": "Several symbols and indicators in one request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n \"symbols\": [\n  \"{{symbol}}\"\n ],\n \"tf\": \"5m\",\n \"limit\": 1,\n \"indicators\": [\n  \"rsi\",\n  {\n   \"id\": \"ema\",\n   \"params\": {\n    \"length\": 50\n   }\n  }\n ]\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Data quality",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/quality?symbol={{symbol}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quality"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "{{symbol}}"
+                }
+              ]
+            },
+            "description": "How complete the last 24 hours are."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gaps",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/gaps?symbol={{symbol}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "gaps"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "{{symbol}}"
+                }
+              ]
+            },
+            "description": "Minutes without a candle."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sandbox (no key)",
+      "item": [
+        {
+          "name": "Sandbox: candles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/sandbox/candles?symbol=EURUSD_otc&limit=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "candles"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "EURUSD_otc"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Fixed past days. No key needed.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sandbox: indicator",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/sandbox/indicator?symbol=EURUSD_otc&id=rsi&tf=5m&limit=3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "indicator"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "EURUSD_otc"
+                },
+                {
+                  "key": "id",
+                  "value": "rsi"
+                },
+                {
+                  "key": "tf",
+                  "value": "5m"
+                },
+                {
+                  "key": "limit",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": "No key needed.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answer is ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Live stream (never ends, send alone)",
+      "item": [
+        {
+          "name": "Stream (server-sent events)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Paid plans. This connection stays open and never ends by itself: send it alone, not in a collection run.",
+            "url": {
+              "raw": "{{base_url}}/v1/stream?symbol={{symbol}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "{{symbol}}",
+                  "description": "Required."
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

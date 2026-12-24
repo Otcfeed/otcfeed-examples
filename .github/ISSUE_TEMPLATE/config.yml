@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions about data, plans or your account
+    url: https://otcfeed.com/contact
+    about: Please write to support, not to the issue tracker.
+  - name: Security problem
+    url: https://otcfeed.com/contact
+    about: Report it privately to support@otcfeed.com (see SECURITY.md).
